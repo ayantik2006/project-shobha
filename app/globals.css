@@ -1,26 +1,401 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-libre-franklin), system-ui, sans-serif;
+
+  /* Corner radii: half of Tailwind's defaults. */
+  --radius: 0.125rem;
+  --radius-xs: 0.0625rem;
+  --radius-sm: 0.125rem;
+  --radius-md: 0.1875rem;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.375rem;
+  --radius-2xl: 0.5rem;
+  --radius-3xl: 0.75rem;
+  --radius-4xl: 01rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Unlayered on purpose: these override Tailwind utilities, as on the original site. */
+:root {
+  --bg-primary: #09291e;
+  --bg-secondary: #0e3b2c;
+  --bg-card: #124735;
+  --accent-gold: #c6a15b;
+  --highlight-gold: #d6b265;
+  --text-main: #172b23;
+  --text-secondary: #41544b;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  color: #faf6ee;
+  background-color: #09291e;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-fade-in-delay {
+  animation: fadeIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in,
+  .animate-fade-in-delay {
+    animation: none;
+  }
+}
+
+/*
+  Buttons: a darker outer border, a light inner ring and a soft top-to-bottom
+  gradient. Pick .btn plus one colour. In the components layer so layout
+  utilities (w-full, hidden) still win.
+*/
+@layer components {
+  .btn {
+    display: inline-flex;
+    min-height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1.25rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-lg);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    cursor: pointer;
+    transition:
+      background-color 0.15s,
+      border-color 0.15s,
+      filter 0.15s;
+  }
+
+  .btn:focus-visible {
+    outline: 2px solid #a57c28;
+    outline-offset: 3px;
+  }
+
+  .btn-sm {
+    min-height: 2.125rem;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  .btn-gold,
+  .btn-green,
+  .btn-whatsapp {
+    box-shadow:
+      inset 0 0 0 1px var(--btn-ring),
+      inset 0 -2px 0 rgb(0 0 0 / 0.14),
+      0 2px 8px rgb(0 0 0 / 0.18);
+  }
+
+  .btn-gold {
+    --btn-ring: rgb(255 255 255 / 0.45);
+    border-color: #a57c28;
+    background-image: linear-gradient(#edd087, #d5ab4e);
+    color: #0a2a1f;
+  }
+
+  .btn-green {
+    --btn-ring: rgb(255 255 255 / 0.14);
+    border-color: #06231a;
+    background-image: linear-gradient(#1c5a45, #0e3b2c);
+    color: #faf6ee;
+  }
+
+  .btn-whatsapp {
+    --btn-ring: rgb(255 255 255 / 0.3);
+    border-color: #0b6b4f;
+    background-image: linear-gradient(#17875f, #0f6e4c);
+    color: #fff;
+  }
+
+  .btn-gold:hover,
+  .btn-green:hover,
+  .btn-whatsapp:hover {
+    filter: brightness(1.06);
+  }
+
+  .btn-gold:active,
+  .btn-green:active,
+  .btn-whatsapp:active {
+    filter: brightness(0.95);
+  }
+
+  /* Secondary, on dark backgrounds */
+  .btn-outline-dark {
+    border-color: rgb(250 246 238 / 0.25);
+    color: #faf6ee;
+  }
+
+  .btn-outline-dark:hover {
+    border-color: rgb(250 246 238 / 0.6);
+    background-color: rgb(250 246 238 / 0.05);
+  }
+
+  /* Secondary, on light backgrounds */
+  .btn-outline-light {
+    border-color: rgb(23 43 35 / 0.22);
+    color: #172b23;
+  }
+
+  .btn-outline-light:hover {
+    border-color: rgb(23 43 35 / 0.5);
+    background-color: rgb(255 255 255 / 0.6);
+  }
+}
+
+/* Service grid */
+
+/* Wealth: the track fills up to whichever stage is pointed at. */
+.step-track::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - 1px);
+  left: -50%;
+  width: 100%;
+  height: 2px;
+  background: rgb(23 43 35 / 0.1);
+  transition: background-color 0.2s;
+}
+
+.wealth-steps li:first-child .step-track::before {
+  display: none;
+}
+
+.step-dot {
+  transition: background-color 0.2s;
+}
+
+.wealth-steps li:hover .step-track::before,
+.wealth-steps li:has(~ li:hover) .step-track::before {
+  background: #a57c28;
+}
+
+.wealth-steps li:hover .step-dot,
+.wealth-steps li:has(~ li:hover) .step-dot {
+  background: #a57c28;
+}
+
+/* Asset mix: pointing at a class lights its segment. */
+.asset-mix .segment {
+  stroke: #0e3b2c;
+  transition:
+    stroke 0.2s,
+    opacity 0.2s;
+}
+
+.asset-mix:has(li:hover) .segment {
+  opacity: 0.18;
+}
+
+.asset-mix:has(li:nth-child(1):hover) .segment:nth-child(1),
+.asset-mix:has(li:nth-child(2):hover) .segment:nth-child(2),
+.asset-mix:has(li:nth-child(3):hover) .segment:nth-child(3),
+.asset-mix:has(li:nth-child(4):hover) .segment:nth-child(4),
+.asset-mix:has(li:nth-child(5):hover) .segment:nth-child(5),
+.asset-mix:has(li:nth-child(6):hover) .segment:nth-child(6) {
+  stroke: #c6a15b;
+  opacity: 1;
+}
+
+/* Trainings: show the panel that matches the checked audience. */
+.audience-panel {
+  display: none;
+}
+
+.audience:has(label:nth-of-type(1) input:checked) .audience-panel:nth-of-type(1),
+.audience:has(label:nth-of-type(2) input:checked) .audience-panel:nth-of-type(2),
+.audience:has(label:nth-of-type(3) input:checked) .audience-panel:nth-of-type(3) {
+  display: block;
+  animation: fadeIn 0.25s ease-out;
+}
+
+/* Service grid motion. data-motion is set by PlayInView; nothing moves position. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Icons trace their own outline. */
+  [data-motion="wait"] .draw > * {
+    stroke-dasharray: 90;
+    stroke-dashoffset: 90;
+  }
+
+  [data-motion="run"] .draw > *,
+  [data-motion="done"] li:hover > .draw > *,
+  [data-motion="done"] a:hover > .draw > *,
+  .audience-panel .draw > * {
+    animation: iconDraw 0.9s ease-out calc(var(--i, 0) * 0.12s) both;
+  }
+
+  [data-motion="done"] li:hover > .draw > * {
+    animation-delay: 0s;
+  }
+
+  /* Asset ring: segments sweep in one after another. */
+  [data-motion="wait"] .segment {
+    stroke-dasharray: 0 400;
+  }
+
+  [data-motion="run"] .segment {
+    animation: segmentIn 0.45s ease-out calc(var(--i) * 0.16s) backwards;
+  }
+
+  /* Wealth and education: one highlight passes along the stages. */
+  [data-motion="run"] .step-dot {
+    animation: dotPass 0.9s ease-in-out calc(0.2s + var(--i) * 0.28s);
+  }
+
+  [data-motion="run"] .step-track::before {
+    animation: trackPass 0.9s ease-in-out calc(0.1s + var(--i) * 0.28s);
+  }
+
+  [data-motion="run"] .step-number {
+    animation: numberPass 0.9s ease-in-out calc(0.2s + var(--i) * 0.45s);
+  }
+
+  [data-motion="wait"] .rail {
+    clip-path: inset(0 0 100% 0);
+  }
+
+  [data-motion="run"] .rail {
+    animation: railIn 0.45s linear calc(0.5s + var(--i) * 0.45s) backwards;
+  }
+}
+
+@keyframes iconDraw {
+  from {
+    stroke-dasharray: 90;
+    stroke-dashoffset: 90;
+  }
+  to {
+    stroke-dasharray: 90;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes segmentIn {
+  from {
+    stroke-dasharray: 0 400;
+  }
+}
+
+@keyframes dotPass {
+  40% {
+    background: #a57c28;
+    box-shadow: 0 0 0 6px rgb(165 124 40 / 0.18);
+  }
+}
+
+@keyframes trackPass {
+  40% {
+    background: #a57c28;
+  }
+}
+
+@keyframes numberPass {
+  40% {
+    background: #0e3b2c;
+    color: #faf6ee;
+    box-shadow: 0 0 0 6px rgb(165 124 40 / 0.18);
+  }
+}
+
+@keyframes railIn {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* Hero illustration: drawn and highlighted in place, then rests. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-art .art-line,
+  .hero-art .art-trend {
+    stroke-dasharray: 1;
+    animation: artDraw 1.1s ease-out calc(var(--stage, 0) * 0.25s) both;
+  }
+
+  .hero-art .art-trend {
+    animation-delay: 1.1s;
+  }
+
+  .hero-art .art-trend-head {
+    animation: fadeIn 0.3s ease-out 2.1s both;
+  }
+
+  .hero-art .art-highlight {
+    opacity: 0;
+    animation: artHighlight 8s ease-in-out calc(2.4s + var(--stage) * 2s) 2;
+  }
+}
+
+.hero-art .art-highlight {
+  opacity: 0;
+}
+
+@keyframes artDraw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes artHighlight {
+  0%,
+  30%,
+  100% {
+    opacity: 0;
+  }
+  8%,
+  22% {
+    opacity: 1;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #09291e;
+}
+::-webkit-scrollbar-thumb {
+  background: #124735;
+  border: 1px solid #d6b46a40;
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #d6b46a;
 }
